@@ -7,7 +7,7 @@
 # DELIBERATELY EXCLUDED (loud):
 #   - none
 
-name: OSC batch mutant probe
+name: OSC batch witness live-test probe
 
 on:
   workflow_dispatch:
@@ -89,12 +89,13 @@ jobs:
         ENV
     - name: Build the witness tests
       run: |
-        cargo test -p avalon-chain --test witness_checkpoints --no-run
-        cargo test -p avalon-server --test witness_reattest --no-run
+        cargo test -p avalon-chain --test witness_checkpoints --test witness_cosignatures --no-run
+        cargo test -p avalon-server --test witness_reattest --test witness_cosign --test author_self_cosign --no-run
     - name: Witness live tests (ignored suite, witness files)
       env:
         AVALON_ENV_FILE: ${{ github.workspace }}/.env
-        LIVE_ONLY: witness_reattest witness_checkpoints
+        LIVE_ONLY: witness_reattest witness_cosign author_self_cosign witness_checkpoints
+          witness_cosignatures
       run: |
         set +e
         scripts/live-tests.sh core
